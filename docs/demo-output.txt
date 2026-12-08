@@ -1,0 +1,176 @@
+==============================================================
+ Cyintell IT Infrastructure & Security - IS421 ObjectDB project
+==============================================================
+Database file : /tmp/is421/cyintell-odb/db/cyintell.odb
+ObjectDB      : db/cyintell.odb
+
+--------------------------------------------------------------
+1. CREATE  -  persist the Cyintell data set in one transaction
+--------------------------------------------------------------
+persisted new engineer: Nada Fekry (no project assigned yet)
+
+clients   : 5
+engineers : 7
+services  : 6
+projects  : 6
+invoices  : 9
+payments  : 4
+
+One project with its relations loaded from the object graph:
+  CYT-2026-01 | New Cairo HQ Network & Cabling | client: Nile Delta Foods | budget: 1,450,000.00 EGP | status: ACTIVE
+  engineers : [Ahmed Samir - Senior Network Engineer, Omar Khaled - Project Manager, Youssef Ibrahim - Field Cabling Supervisor]
+  services  : [Cat6A Structured Cabling (per floor) [STRUCTURED_CABLING], Core Switch Deployment (48-port) [NETWORKING]]
+  invoices  : [INV-2026-0101 (725000.0 EGP, PARTIALLY_PAID), INV-2026-0102 (725000.0 EGP, ISSUED)]
+
+--------------------------------------------------------------
+2. READ  -  em.find() by primary key, then a named query for the list
+--------------------------------------------------------------
+em.find(Client.class, 13) -> Nile Delta Foods (Food & Beverage, Cairo) | contact: Eng. Hoda Kamel | since Mon Apr 12 00:00:00 EET 2021
+em.find(Engineer.class, 1) -> Ahmed Samir, Senior Network Engineer, CCNP
+
+Project.findAll (named query), 6 rows:
+  CYT-2025-07  Clinic Server Room Upgrade             COMPLETED    980,000.00 EGP
+  CYT-2025-12  Data Centre Rack Build                 COMPLETED    1,320,000.00 EGP
+  CYT-2026-01  New Cairo HQ Network & Cabling         ACTIVE       1,450,000.00 EGP
+  CYT-2026-02  Warehouse CCTV Expansion               ACTIVE       620,000.00 EGP
+  CYT-2026-03  Plant-Wide Cybersecurity Hardening     ON_HOLD      1,150,000.00 EGP
+  CYT-2026-04  Branch Telephony Rollout               PLANNED      430,000.00 EGP
+
+--------------------------------------------------------------
+3. UPDATE  -  change a managed entity, then a detached entity via merge()
+--------------------------------------------------------------
+before: CYT-2026-01 status=ACTIVE budget=1,450,000.00 EGP
+after : CYT-2026-01 status=ON_HOLD budget=1,525,000.00 EGP  (still inside the transaction)
+re-read in a new EntityManager: status=ON_HOLD budget=1,525,000.00 EGP
+merge() persisted the detached change: Eng. Hoda Kamel (Procurement) / +20 100 999 0000
+
+--------------------------------------------------------------
+4. DELETE  -  remove a child row, then a whole aggregate
+--------------------------------------------------------------
+removing payment 300000.0 EGP on invoice INV-2026-0101
+payments left: 3
+removing project CYT-2025-07 with 1 invoice(s)
+projects left : 5
+invoices left : 8
+
+--------------------------------------------------------------
+5. PLAIN QUERY  -  em.createQuery(...) returning an untyped List
+--------------------------------------------------------------
+services priced between 200,000 and 400,000 EGP (3):
+  Core Switch Deployment (48-port)           NETWORKING           240,000.00 EGP
+  Firewall & Endpoint Security Rollout       CYBERSECURITY        275,000.00 EGP
+  IP CCTV System (32 cameras)                CCTV                 310,000.00 EGP
+
+--------------------------------------------------------------
+6. TYPED QUERY  -  em.createQuery(jpql, Class) with a named parameter
+--------------------------------------------------------------
+projects above 600,000 EGP (4):
+  CYT-2026-01  New Cairo HQ Network & Cabling         1,525,000.00 EGP  ON_HOLD
+  CYT-2025-12  Data Centre Rack Build                 1,320,000.00 EGP  COMPLETED
+  CYT-2026-03  Plant-Wide Cybersecurity Hardening     1,150,000.00 EGP  ON_HOLD
+  CYT-2026-02  Warehouse CCTV Expansion               620,000.00 EGP  ACTIVE
+
+--------------------------------------------------------------
+7. ORDINAL PARAMETER  -  ?1 in the JPQL
+--------------------------------------------------------------
+engineers specialised in Cybersecurity (1):
+  Mariam Adel - Cybersecurity Analyst (CEH)
+
+--------------------------------------------------------------
+8. NAMED QUERIES  -  @NamedQuery on the entities
+--------------------------------------------------------------
+Project.findByStatus(ACTIVE): 1 project(s)
+  CYT-2026-02 Warehouse CCTV Expansion - Alexandria Port Logistics
+
+Project.findByClientName('%Fintech%'): 2
+  CYT-2026-04 Branch Telephony Rollout
+  CYT-2025-12 Data Centre Rack Build
+
+Engineer.findWithoutProjects (LEFT JOIN ... WHERE p IS NULL): 1
+  Nada Fekry - Junior Network Engineer
+
+Invoice.findUnpaid: 7 invoice(s)
+  INV-2026-0101  725,000.00 EGP  due Tue Mar 03 00:00:00 EET 2026  PARTIALLY_PAID  project CYT-2026-01
+  INV-2026-0115  310,000.00 EGP  due Tue May 05 00:00:00 EEST 2026  OVERDUE         project CYT-2026-02
+  INV-2026-0130  575,000.00 EGP  due Wed May 20 00:00:00 EEST 2026  OVERDUE         project CYT-2026-03
+  INV-2026-0102  725,000.00 EGP  due Mon Jun 01 00:00:00 EEST 2026  ISSUED          project CYT-2026-01
+  INV-2026-0120  310,000.00 EGP  due Fri Jul 31 00:00:00 EEST 2026  ISSUED          project CYT-2026-02
+  INV-2026-0131  575,000.00 EGP  due Thu Oct 15 00:00:00 EEST 2026  DRAFT           project CYT-2026-03
+  INV-2026-0140  215,000.00 EGP  due Sun Nov 01 00:00:00 EET 2026  ISSUED          project CYT-2026-04
+
+ServiceItem.findByCategory(CYBERSECURITY): 1
+  Firewall & Endpoint Security Rollout - Fortinet
+
+--------------------------------------------------------------
+9. AGGREGATES  -  COUNT / SUM / AVG / MIN / MAX
+--------------------------------------------------------------
+Project.budgetSummary
+  COUNT = 5
+  SUM   = 5,045,000.00 EGP
+  AVG   = 1,009,000.00 EGP
+  MIN   = 430,000.00 EGP
+  MAX   = 1,525,000.00 EGP
+
+ServiceItem.priceStats  COUNT=6  SUM=1,590,000.00 EGP  AVG=265,000.00 EGP  MIN=160,000.00 EGP  MAX=420,000.00 EGP
+
+Payment.summary         COUNT=3  SUM=2,450,000.00 EGP  AVG=816,666.67 EGP  MIN=150,000.00 EGP  MAX=1,320,000.00 EGP
+
+Invoiced: 8 invoices worth 4,755,000.00 EGP
+Invoice AVG=594,375.00 EGP  MIN=215,000.00 EGP  MAX=1,320,000.00 EGP
+
+--------------------------------------------------------------
+10. GROUP BY + JOIN  -  totals per status, per client, per engineer
+--------------------------------------------------------------
+Project.budgetByStatus
+  ON_HOLD    count=2  total=2,675,000.00 EGP  avg=1,337,500.00 EGP
+  COMPLETED  count=1  total=1,320,000.00 EGP  avg=1,320,000.00 EGP
+  ACTIVE     count=1  total=620,000.00 EGP  avg=620,000.00 EGP
+  PLANNED    count=1  total=430,000.00 EGP  avg=430,000.00 EGP
+
+Invoice.totalPerClient
+  Smart Village Fintech          invoices=2  total=1,535,000.00 EGP
+  Nile Delta Foods               invoices=2  total=1,450,000.00 EGP
+  Delta Textiles Group           invoices=2  total=1,150,000.00 EGP
+  Alexandria Port Logistics      invoices=2  total=620,000.00 EGP
+
+Project.engineerWorkload
+  Ahmed Samir              projects=3
+  Omar Khaled              projects=3
+  Mariam Adel              projects=2
+  Karim Fouad              projects=1
+  Salma Hassan             projects=1
+  Youssef Ibrahim          projects=1
+
+Project.servicesPerProject
+  CYT-2025-12  services=3
+  CYT-2026-04  services=2
+  CYT-2026-03  services=2
+  CYT-2026-01  services=2
+  CYT-2026-02  services=1
+
+Payment.totalPerMethod
+  BANK_TRANSFER  count=2  total=2,300,000.00 EGP
+  CHEQUE         count=1  total=150,000.00 EGP
+
+--------------------------------------------------------------
+11. BATCH CHANGE  -  many rows in one transaction
+--------------------------------------------------------------
+(ObjectDB does not implement JPQL bulk UPDATE/DELETE, so batch
+ changes are done by iterating the query result inside one transaction.)
+
+invoices past their due date still marked ISSUED: 3
+  flagging INV-2026-0102 as OVERDUE (was due Mon Jun 01 00:00:00 EEST 2026)
+  flagging INV-2026-0120 as OVERDUE (was due Fri Jul 31 00:00:00 EEST 2026)
+  flagging INV-2026-0140 as OVERDUE (was due Sun Nov 01 00:00:00 EET 2026)
+invoices now OVERDUE (5):
+  INV-2026-0115  310,000.00 EGP  due Tue May 05 00:00:00 EEST 2026
+  INV-2026-0130  575,000.00 EGP  due Wed May 20 00:00:00 EEST 2026
+  INV-2026-0102  725,000.00 EGP  due Mon Jun 01 00:00:00 EEST 2026
+  INV-2026-0120  310,000.00 EGP  due Fri Jul 31 00:00:00 EEST 2026
+  INV-2026-0140  215,000.00 EGP  due Sun Nov 01 00:00:00 EET 2026
+
+small payments to remove: 1
+  removing 150000.0 EGP (CHEQUE)
+payments left: 2
+
+=== demo finished: every step above ran against the real .odb file ===
