@@ -12,11 +12,7 @@ stored as Java objects, and the relations between them are plain object referenc
 
 ## Participants
 
-> **TO BE FILLED IN BEFORE SUBMISSION** - replace the placeholder lines below with the
-> real names and group numbers, for example `- Mohammed Safwat Ali Saleh (G2)`.
-
-- _[Participant 1 - full name] (G_)_
-- _[Participant 2 - full name] (G_)_
+- Ibrahim Elsayed Ibrahim Abdelaziz
 
 ---
 
