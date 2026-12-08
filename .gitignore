@@ -1,0 +1,16 @@
+# build output
+out/
+*.class
+
+# ObjectDB runtime folders
+log/
+*.odb$*
+
+# IDE files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# the database file itself IS committed (db/cyintell.odb), as the brief requires

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence
+                                 http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd"
+             version="2.1">
+
+    <persistence-unit name="cyintell-pu" transaction-type="RESOURCE_LOCAL">
+        <provider>com.objectdb.jpa.Provider</provider>
+
+        <class>eg.cyintell.is421.entity.Client</class>
+        <class>eg.cyintell.is421.entity.Engineer</class>
+        <class>eg.cyintell.is421.entity.Project</class>
+        <class>eg.cyintell.is421.entity.ServiceItem</class>
+        <class>eg.cyintell.is421.entity.Invoice</class>
+        <class>eg.cyintell.is421.entity.Payment</class>
+
+        <properties>
+            <!-- ObjectDB stores the whole object graph in this single file.
+                 It can be overridden with -Dcyintell.db.url=/abs/path/app.odb -->
+            <property name="javax.persistence.jdbc.url" value="db/cyintell.odb"/>
+            <property name="javax.persistence.jdbc.user" value="admin"/>
+            <property name="javax.persistence.jdbc.password" value="admin"/>
+        </properties>
+    </persistence-unit>
+</persistence>
